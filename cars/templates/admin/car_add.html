@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Modifier {{ car.modele }}{% else %}Ajouter un Véhicule{% endif %} - BlueRent Admin{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .admin-hero {
+        background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                    url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=80') center/cover fixed;
+        min-height: 30vh;
+        padding-top: 100px;
+        color: white;
+    }
+    .form-card {
+        margin-top: -80px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-hero">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-2">{% if is_edit %}Modifier le Véhicule{% else %}Ajouter un Nouveau Véhicule{% endif %}</h1>
+        <p class="lead">{% if is_edit %}Mettez à jour les informations de votre véhicule de prestige{% else %}Étendez votre flotte avec des véhicules de prestige{% endif %}</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card form-card border-0">
+                <div class="card-body p-5">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Basic Info -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Modèle</label>
+                                {{ form.modele }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Matricule</label>
+                                {{ form.matricule }}
+                            </div>
+
+                            <!-- Specs -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Année</label>
+                                {{ form.annee }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Kilométrage</label>
+                                {{ form.kilometrage }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Statut</label>
+                                {{ form.statut }}
+                            </div>
+
+                            <!-- Pricing & Category -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Prix Journalier (DH)</label>
+                                {{ form.prix_journalier }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Catégorie</label>
+                                {{ form.categorie }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Transmission</label>
+                                {{ form.transmission }}
+                            </div>
+
+                            <!-- Fuel & Offer -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Carburant</label>
+                                {{ form.carburant }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Offre Spéciale</label>
+                                {{ form.offre_speciale }}
+                            </div>
+
+                            <!-- Image -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Image (Upload)</label>
+                                {{ form.image }}
+                                {% if car.image %}
+                                    <div class="mt-2 small text-muted">Image actuelle: {{ car.image.name }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">URL Image (Alternative)</label>
+                                {{ form.image_url }}
+                            </div>
+
+                            <!-- Options -->
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Options & Équipements</label>
+                                {{ form.options }}
+                            </div>
+
+                            <!-- Features -->
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    {{ form.en_vedette }}
+                                    <label class="form-check-label fw-bold ms-2">Mettre en vedette sur la page d'accueil</label>
+                                </div>
+                            </div>
+
+                            <div class="col-12 text-center mt-5">
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5">
+                                    <i class="fas fa-save me-2"></i>{% if is_edit %}Mettre à jour{% else %}Enregistrer le véhicule{% endif %}
+                                </button>
+                                <a href="{% url 'admin_car_list' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-5 ms-3">
+                                    Annuler
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

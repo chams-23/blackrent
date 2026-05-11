@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}BlueRent - Location de Voitures au Maroc{% endblock %}
+
+{% block body %}
+<div style="background-color: #ffffff;">
+<!-- Hero Section -->
+<header class="hero text-white text-center">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4">Louez la liberté</h1>
+        <p class="lead mb-5">Large gamme de véhicules pour tous vos besoins au Maroc</p>
+        <a href="{% url 'app_cars' %}" class="btn btn-primary btn-lg rounded-pill px-5">
+            <i class="fas fa-car me-2"></i>Voir nos véhicules
+        </a>
+    </div>
+</header>
+
+<!-- Featured Cars Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Véhicules en Vedette</h2>
+            <p class="text-muted">Découvrez notre sélection premium</p>
+        </div>
+        
+        {% if featuredCars %}
+            <div class="row g-4">
+                {% for car in featuredCars %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card card-car h-100 position-relative">
+                            {% if car.offre_speciale %}
+                                <span class="badge-offer">{{ car.offre_speciale }}</span>
+                            {% endif %}
+                            
+                            {% if car.image %}
+                                <img src="{{ car.image.url }}" class="card-img-top" alt="{{ car.modele }}">
+                            {% elif car.image_url %}
+                                <img src="{{ car.image_url }}" class="card-img-top" alt="{{ car.modele }}">
+                            {% else %}
+                                <img src="https://placehold.co/400x200?text={{ car.modele }}" class="card-img-top" alt="{{ car.modele }}">
+                            {% endif %}
+                            
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">{{ car.modele }}</h5>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <span class="badge bg-light text-dark">
+                                        <i class="fas fa-car me-1"></i>{{ car.categorie }}
+                                    </span>
+                                    <span class="badge bg-light text-dark">
+                                        <i class="fas fa-gas-pump me-1"></i>{{ car.carburant }}
+                                    </span>
+                                    <span class="badge bg-light text-dark">
+                                        <i class="fas fa-cog me-1"></i>{{ car.transmission }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="fs-4 fw-bold text-primary">{{ car.prix_journalier }} DH</span>
+                                        <span class="text-muted">/jour</span>
+                                    </div>
+                                    <a href="{% url 'app_car_show' car.id %}" class="btn btn-reserve">
+                                        Réserver
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-car-side fa-4x text-muted mb-3"></i>
+                <p class="text-muted">Aucun véhicule en vedette pour le moment</p>
+            </div>
+        {% endif %}
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'app_cars' %}" class="btn btn-outline-primary btn-lg rounded-pill px-5">
+                Voir tous les véhicules <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Pourquoi BlueRent ?</h2>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-shield-alt fa-2x"></i>
+                    </div>
+                    <h5 class="fw-bold">Assurance Incluse</h5>
+                    <p class="text-muted">Tous nos véhicules sont assurés tous risques</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-headset fa-2x"></i>
+                    </div>
+                    <h5 class="fw-bold">Support 24/7</h5>
+                    <p class="text-muted">Une équipe disponible à tout moment</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-map-marker-alt fa-2x"></i>
+                    </div>
+                    <h5 class="fw-bold">Plusieurs Villes</h5>
+                    <p class="text-muted">Casablanca, Marrakech, Rabat, Agadir...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+{% endblock %}

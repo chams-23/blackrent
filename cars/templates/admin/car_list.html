@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion des Véhicules - BlueRent Admin{% endblock %}
+
+{% block body %}
+<div style="padding-top: 100px; padding-bottom: 60px;">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h1 class="fw-bold mb-1">Gestion des Véhicules</h1>
+                <p class="text-muted mb-0">Consultez, modifiez ou supprimez les véhicules de votre flotte.</p>
+            </div>
+            <a href="{% url 'admin_car_add' %}" class="btn btn-primary rounded-pill px-4">
+                <i class="fas fa-plus me-2"></i>Nouveau Véhicule
+            </a>
+        </div>
+
+        <!-- Car List Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Véhicule</th>
+                            <th>Matricule</th>
+                            <th>Prix/Jour</th>
+                            <th>Statut</th>
+                            <th>Catégorie</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for car in cars %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    {% if car.image %}
+                                        <img src="{{ car.image.url }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% elif car.image_url %}
+                                        <img src="{{ car.image_url }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                            <i class="fas fa-car text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold">{{ car.modele }}</div>
+                                        <div class="text-muted small">{{ car.annee }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ car.matricule }}</td>
+                            <td>{{ car.prix_journalier }} DH</td>
+                            <td>
+                                <span class="badge rounded-pill 
+                                    {% if car.statut == 'disponible' %}bg-success{% elif car.statut == 'loue' %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {{ car.get_statut_display }}
+                                </span>
+                            </td>
+                            <td>{{ car.categorie }}</td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'admin_car_edit' car.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 me-2">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" 
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal{{ car.id }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal{{ car.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 rounded-4">
+                                            <div class="modal-body p-4 text-center">
+                                                <i class="fas fa-exclamation-triangle text-danger fa-3x mb-3"></i>
+                                                <h5 class="fw-bold">Supprimer le véhicule ?</h5>
+                                                <p class="text-muted">Êtes-vous sûr de vouloir supprimer la <strong>{{ car.modele }}</strong> ? Cette action est irréversible.</p>
+                                                <div class="d-flex justify-content-center gap-2 mt-4">
+                                                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                                                    <a href="{% url 'admin_car_delete' car.id %}" class="btn btn-danger rounded-pill px-4">Supprimer</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">Aucun véhicule trouvé</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription - BlueRent{% endblock %}
+
+{% block body %}
+<div class="hero py-5" style="background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1920&q=80') center/cover; min-height: 100vh; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <i class="fas fa-user-plus fa-3x"></i>
+                            </div>
+                            <h2 class="fw-bold mb-1">Créer un compte</h2>
+                            <p class="text-muted">Rejoignez l'expérience premium BlueRent</p>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small fw-bold text-uppercase tracking-wider text-muted">Prénom</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-0"><i class="fas fa-user text-muted small"></i></span>
+                                        {{ form.prenom }}
+                                    </div>
+                                    {% if form.prenom.errors %}
+                                        <div class="text-danger x-small mt-1">{{ form.prenom.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small fw-bold text-uppercase tracking-wider text-muted">Nom</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-0"><i class="fas fa-user text-muted small"></i></span>
+                                        {{ form.nom }}
+                                    </div>
+                                    {% if form.nom.errors %}
+                                        <div class="text-danger x-small mt-1">{{ form.nom.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-uppercase tracking-wider text-muted">Nom d'utilisateur</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-at text-muted small"></i></span>
+                                    <input type="text" name="username" class="form-control form-control-lg bg-light border-0 fs-6" placeholder="Identifiant unique" required>
+                                </div>
+                                {% if form.username.errors %}
+                                    <div class="text-danger x-small mt-1">{{ form.username.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-uppercase tracking-wider text-muted">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="fas fa-envelope text-muted small"></i></span>
+                                    {{ form.email }}
+                                </div>
+                                {% if form.email.errors %}
+                                    <div class="text-danger x-small mt-1">{{ form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small fw-bold text-uppercase tracking-wider text-muted">Mot de passe</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-0"><i class="fas fa-lock text-muted small"></i></span>
+                                        <input type="password" name="password11" class="form-control form-control-lg bg-light border-0 fs-6" placeholder="••••••••" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label small fw-bold text-uppercase tracking-wider text-muted">Confirmation</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-0"><i class="fas fa-check-double text-muted small"></i></span>
+                                        <input type="password" name="password2" class="form-control form-control-lg bg-light border-0 fs-6" placeholder="••••••••" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow-sm">
+                                    S'inscrire <i class="fas fa-user-check ms-2"></i>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="text-center mt-5">
+                            <p class="text-muted mb-0">Déjà inscrit ? <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none">Se connecter</a></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <a href="{% url 'app_home' %}" class="text-white-50 text-decoration-none small">
+                        <i class="fas fa-chevron-left me-1"></i> Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

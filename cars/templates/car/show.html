@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ car.modele }} - BlueRent{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .car-hero {
+        background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                    url('{% if car.image %}{{ car.image.url }}{% elif car.image_url %}{{ car.image_url }}{% else %}https://placehold.co/1500x600{% endif %}') center/cover;
+        min-height: 50vh;
+        padding-top: 100px;
+    }
+    
+    .spec-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    
+    .spec-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .spec-card i {
+        font-size: 2rem;
+        color: var(--primary-color);
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<!-- Car Hero -->
+<div class="car-hero d-flex align-items-center text-white" style="border-top: none;">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'app_home' %}" class="text-white">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'app_cars' %}" class="text-white">Voitures</a></li>
+                <li class="breadcrumb-item active text-light">{{ car.modele }}</li>
+            </ol>
+        </nav>
+        <h1 class="display-4 fw-bold">{{ car.modele }}</h1>
+        <p class="lead">{{ car.categorie }} • {{ car.annee }}</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4">
+        <!-- Car Details -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-4">Caractéristiques</h3>
+                    
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="spec-card">
+                                <i class="fas fa-car"></i>
+                                <h6 class="fw-bold">Catégorie</h6>
+                                <p class="mb-0 text-muted">{{ car.categorie }}</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="spec-card">
+                                <i class="fas fa-gas-pump"></i>
+                                <h6 class="fw-bold">Carburant</h6>
+                                <p class="mb-0 text-muted">{{ car.carburant }}</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="spec-card">
+                                <i class="fas fa-cog"></i>
+                                <h6 class="fw-bold">Transmission</h6>
+                                <p class="mb-0 text-muted">{{ car.transmission }}</p>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="spec-card">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <h6 class="fw-bold">Kilométrage</h6>
+                                <p class="mb-0 text-muted">{{ car.kilometrage }} km</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if car.options %}
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">Options & Équipements</h3>
+                    <p>{{ car.options }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Reservation Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 100px;">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        {% if car.offre_speciale %}
+                            <span class="badge bg-danger mb-2">{{ car.offre_speciale }}</span>
+                        {% endif %}
+                        <h2 class="fw-bold text-primary mb-0">{{ car.prix_journalier }} DH</h2>
+                        <p class="text-muted">par jour</p>
+                    </div>
+
+                    <ul class="list-unstyled mb-4">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Assurance tous risques incluse
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Kilométrage illimité
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Assistance 24/7
+                        </li>
+                    </ul>
+
+                    {% if car.statut == 'disponible' %}
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'app_reservation_new' car.id %}" class="btn btn-primary btn-lg w-100 rounded-pill">
+                                <i class="fas fa-calendar-check me-2"></i>Réserver maintenant
+                            </a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-primary btn-lg w-100 rounded-pill">
+                                <i class="fas fa-sign-in-alt me-2"></i>Connectez-vous pour réserver
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <button class="btn btn-secondary btn-lg w-100 rounded-pill" disabled>
+                            <i class="fas fa-times me-2"></i>Non disponible
+                        </button>
+                    {% endif %}
+
+                    <p class="text-center text-muted small mt-3 mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Réservation gratuite, paiement sur place
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

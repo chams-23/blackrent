@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion des Utilisateurs - BlueRent Admin{% endblock %}
+
+{% block body %}
+<div style="padding-top: 100px; padding-bottom: 60px;">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h1 class="fw-bold mb-1">Gestion des Utilisateurs</h1>
+                <p class="text-muted mb-0">Consultez et gérez les comptes clients enregistrés.</p>
+            </div>
+        </div>
+
+        <!-- User List Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Utilisateur</th>
+                            <th>Email</th>
+                            <th>Rôle</th>
+                            <th>Date d'inscription</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="fw-bold">{{ u.prenom }} {{ u.nom }}</div>
+                                </div>
+                            </td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                {% if u.is_staff %}
+                                    <span class="badge bg-danger rounded-pill">Administrateur</span>
+                                {% else %}
+                                    <span class="badge bg-info rounded-pill">Client</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ u.date_joined|date:"d M Y" }}</td>
+                            <td class="text-end pe-4">
+                                {% if not u.is_staff %}
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" 
+                                        data-bs-toggle="modal" data-bs-target="#deleteUserModal{{ u.id }}">
+                                    <i class="fas fa-trash-alt me-1"></i>Supprimer
+                                </button>
+
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteUserModal{{ u.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 rounded-4">
+                                            <div class="modal-body p-4 text-center">
+                                                <i class="fas fa-user-minus text-danger fa-3x mb-3"></i>
+                                                <h5 class="fw-bold">Supprimer l'utilisateur ?</h5>
+                                                <p class="text-muted">Êtes-vous sûr de vouloir supprimer <strong>{{ u.prenom }} {{ u.nom }}</strong> ?</p>
+                                                <div class="d-flex justify-content-center gap-2 mt-4">
+                                                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                                                    <a href="{% url 'admin_user_delete' u.id %}" class="btn btn-danger rounded-pill px-4">Supprimer</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">Aucun utilisateur trouvé</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

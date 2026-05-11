@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Réserver {{ car.modele }} - BlueRent{% endblock %}
+
+{% block body %}
+<div style="padding-top: 100px; padding-bottom: 60px;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5 text-white p-5 d-flex flex-column justify-content-between position-relative" 
+                             style="background: linear-gradient(rgba(15, 18, 29, 0.85), rgba(15, 18, 29, 0.85)), 
+                                    url('{% if car.image %}{{ car.image.url }}{% elif car.image_url %}{{ car.image_url }}{% else %}https://images.unsplash.com/photo-1485291571150-772bcfc10da5?auto=format&fit=crop&w=800&q=80{% endif %}') 
+                                    center/cover no-repeat;">
+                            <div style="position: relative; z-index: 2;">
+                                <h6 class="text-primary fw-bold text-uppercase mb-3">Récapitulatif</h6>
+                                <h2 class="fw-bold mb-4">{{ car.modele }}</h2>
+                                <ul class="list-unstyled mb-4">
+                                    <li class="mb-2"><i class="fas fa-check-circle text-primary me-2"></i> {{ car.categorie }}</li>
+                                    <li class="mb-2"><i class="fas fa-check-circle text-primary me-2"></i> {{ car.transmission }}</li>
+                                    <li class="mb-2"><i class="fas fa-check-circle text-primary me-2"></i> {{ car.carburant }}</li>
+                                </ul>
+                            </div>
+                            <div style="position: relative; z-index: 2;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Prix journalier</span>
+                                    <span class="fw-bold">{{ car.prix_journalier }} DH</span>
+                                </div>
+                                <hr class="bg-secondary">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="h5 mb-0">Total estimé</span>
+                                    <span id="total-price" class="h4 mb-0 text-primary fw-bold">{{ car.prix_journalier }} DH</span>
+                                </div>
+                                <p class="small text-muted mt-2 mb-0">Basé sur <span id="days-count">1</span> jour(s)</p>
+                            </div>
+                        </div>
+                        <div class="col-md-7 p-5 bg-white">
+                            <h3 class="fw-bold mb-4">Finaliser la Réservation</h3>
+                            <form method="post" id="reservation-form">
+                                {% csrf_token %}
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Date de début</label>
+                                        {{ form.date_debut }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Date de fin</label>
+                                        {{ form.date_fin }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Lieu de prise</label>
+                                        {{ form.lieu_prise }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Lieu de retour</label>
+                                        {{ form.lieu_retour }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Téléphone</label>
+                                        {{ form.telephone }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">CIN</label>
+                                        {{ form.cin }}
+                                    </div>
+                                </div>
+                                <div class="d-grid mt-5">
+                                    <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                                        <i class="fas fa-calendar-check me-2"></i>Confirmer la Réservation
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dateDebutInput = document.getElementById('{{ form.date_debut.id_for_label }}');
+    const dateFinInput = document.getElementById('{{ form.date_fin.id_for_label }}');
+    const totalPriceEl = document.getElementById('total-price');
+    const daysCountEl = document.getElementById('days-count');
+    const prixJournalier = parseFloat("{{ car.prix_journalier }}");
+
+    function calculateTotal() {
+        const start = new Date(dateDebutInput.value);
+        const end = new Date(dateFinInput.value);
+        
+        if (start && end && end >= start) {
+            const diffTime = Math.abs(end - start);
+            let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays === 0) diffDays = 1;
+            
+            const total = diffDays * prixJournalier;
+            totalPriceEl.innerText = total.toFixed(2) + " DH";
+            daysCountEl.innerText = diffDays;
+        }
+    }
+
+    dateDebutInput.addEventListener('change', calculateTotal);
+    dateFinInput.addEventListener('change', calculateTotal);
+
+    // Set default dates
+    const today = new Date().toISOString().split('T')[0];
+    dateDebutInput.value = today;
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    dateFinInput.value = tomorrow.toISOString().split('T')[0];
+    calculateTotal();
+</script>
+{% endblock %}

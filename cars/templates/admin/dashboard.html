@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de Bord Admin - BlueRent{% endblock %}
+
+{% block body %}
+<div style="padding-top: 100px; padding-bottom: 60px;">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h1 class="fw-bold mb-1">Tableau de Bord</h1>
+                <p class="text-muted mb-0">Bienvenue, {{ user.prenom }}. Voici un aperçu de votre activité.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <a href="{% url 'admin_car_list' %}" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3">
+                                <i class="fas fa-car fa-2x"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1">Véhicules</h6>
+                                <h3 class="fw-bold mb-0 text-dark">{{ total_cars }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_user_list' %}" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 me-3">
+                                <i class="fas fa-users fa-2x"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1">Utilisateurs</h6>
+                                <h3 class="fw-bold mb-0 text-dark">{{ total_users }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_reservation_list' %}" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3 me-3">
+                                <i class="fas fa-calendar-check fa-2x"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1">Réservations</h6>
+                                <h3 class="fw-bold mb-0 text-dark">{{ total_reservations }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_location_list' %}" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-info bg-opacity-10 text-info rounded-circle p-3 me-3">
+                                <i class="fas fa-map-marker-alt fa-2x"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1">Lieux</h6>
+                                <h3 class="fw-bold mb-0 text-dark">{{ total_locations|default:0 }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Recent Reservations -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-header bg-white border-0 p-4 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Réservations Récentes</h5>
+                        <a href="{% url 'admin_reservation_list' %}" class="btn btn-link text-primary text-decoration-none fw-bold small">Voir tout</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">Client</th>
+                                        <th>Véhicule</th>
+                                        <th>Dates</th>
+                                        <th>Statut</th>
+                                        <th class="text-end pe-4">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for res in recent_reservations %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold">{{ res.user.prenom }} {{ res.user.nom }}</div>
+                                            <div class="text-muted small">{{ res.user.email }}</div>
+                                        </td>
+                                        <td>{{ res.car.modele }}</td>
+                                        <td>
+                                            <div class="small">{{ res.date_debut|date:"d M" }} - {{ res.date_fin|date:"d M" }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill 
+                                                {% if res.statut == 'confirmee' %}bg-success{% elif res.statut == 'en_attente' %}bg-warning{% else %}bg-danger{% endif %}">
+                                                {{ res.get_statut_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end pe-4 fw-bold text-primary">{{ res.prix_total }} DH</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5 text-muted">Aucune réservation récente</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions & Stats -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="fw-bold mb-0">État du Parc</h5>
+                    </div>
+                    <div class="card-body pt-0">
+                        {% for status in cars_by_status %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted">
+                                {% if status.statut == 'disponible' %}Disponible{% elif status.statut == 'loue' %}Loué{% else %}Maintenance{% endif %}
+                            </span>
+                            <span class="badge bg-light text-dark rounded-pill px-3">{{ status.count }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="fw-bold mb-0">Actions Rapides</h5>
+                    </div>
+                    <div class="card-body pt-0">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'admin_car_add' %}" class="btn btn-primary rounded-pill text-start">
+                                <i class="fas fa-plus me-2"></i>Ajouter un véhicule
+                            </a>
+                            <a href="{% url 'admin_car_list' %}" class="btn btn-light rounded-pill text-start">
+                                <i class="fas fa-edit me-2"></i>Modifier un véhicule
+                            </a>
+                            <a href="{% url 'admin_user_list' %}" class="btn btn-light rounded-pill text-start">
+                                <i class="fas fa-users me-2"></i>Gérer les utilisateurs
+                            </a>
+                            <a href="{% url 'admin_location_list' %}" class="btn btn-light rounded-pill text-start">
+                                <i class="fas fa-map-marker-alt me-2"></i>Gérer les lieux
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
